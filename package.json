@@ -2,9 +2,10 @@
   "name": "backend",
   "version": "1.0.0",
   "description": "jal_suraksha_backend",
-  "main": "src/server.js",
+  "main": "src/index.js",
   "scripts": {
-    "dev": "nodemon src/server.js"
+    "start": "node src/index.js",
+    "dev": "nodemon src/index.js"
   },
   "repository": {
     "type": "git",
