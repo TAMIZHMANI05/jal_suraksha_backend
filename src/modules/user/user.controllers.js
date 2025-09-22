@@ -54,7 +54,7 @@ const login = async (req, res) => {
     }
 
     // Generate JWT
-    const token = jwt.sign({ id: user.id }, jwt_secret , {
+    const token = jwt.sign({ id: user.id,email:user.email }, jwt_secret , {
       expiresIn: jwt_exp,
     });
 
