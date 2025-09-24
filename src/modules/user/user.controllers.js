@@ -5,9 +5,12 @@ const jwt = require("jsonwebtoken");
 const { jwt_secret, jwt_exp } = require("../../config/index");
 const cloudinary = require("../../utils/cloudinary");
 
+
+
 const register = async (req, res) => {
-  try {
-    const { fullname, email, password, phone_number, role } = req.body;
+  try {    
+    const jsonData = req.body.data;
+    const { fullname, email, password, phone_number, role } = JSON.parse(jsonData);
 
     // Validate if PDF file exists
     if (!req.file) {
@@ -23,10 +26,7 @@ const register = async (req, res) => {
     }
 
      // Upload PDF to Cloudinary
-    const result = await cloudinary.uploader.upload(req.file.path, {
-      resource_type: "raw",
-      folder: "user_documents"
-    });
+    const result = await cloudinary.uploader.upload(req.file.path);
 
     // Hash the password
     const hashedPassword = await bcrypt.hash(password, 10);
@@ -39,7 +39,7 @@ const register = async (req, res) => {
       password: hashedPassword,
       phone_number,
       role,
-      document: result.secure_url,
+      document_url: result.secure_url,
       is_verified: false,
       is_active: true,
     });
@@ -93,7 +93,18 @@ const login = async (req, res) => {
   }
 };
 
+const getAllUsers = async (req,res)=>{
+  try {
+    const users = await User.find();
+    res.status(200).json(users);
+  } catch (error) {
+    console.error("Error fetching users:", error);
+    res.status(500).json({ message: "Internal server error" });
+  }
+};
+
 module.exports={
     login,
-    register
+    register,
+    getAllUsers
 };

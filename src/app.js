@@ -14,6 +14,6 @@ app.get("/api/v1/health",(_,res)=>{
 });
 
 app.use("/api/v1/users",userRoutes);
-app.use('/api/roles', rolesRoutes);
+app.use('/api/v1/roles', rolesRoutes);
 
 module.exports=app;
