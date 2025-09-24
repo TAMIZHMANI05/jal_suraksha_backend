@@ -5,7 +5,7 @@ const roleSchema = mongoose.Schema(
     id: {
       type: Number,
       required: true,
-      unique: true,
+      unique: true
     },
     name: {
       type: String,

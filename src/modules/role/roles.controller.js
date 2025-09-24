@@ -23,7 +23,23 @@ const getRoleById = async (req, res) => {
     }
 };
 
+const createRole = async (req, res) => {
+  try {
+    const { id, name, description } = req.body;
+    if (!name) {
+      return res.status(400).json({ message: "Role name is required" });
+    }
+    const newRole = new Role({ id, name, description });
+    await newRole.save();
+    res.status(201).json(newRole);
+  } catch (error) {
+    res
+      .status(500)
+      .json({ message: "Error creating role", error: error.message });
+  }
+};
 module.exports = {
     getAllRoles,
-    getRoleById
+    getRoleById,
+    createRole
 };
