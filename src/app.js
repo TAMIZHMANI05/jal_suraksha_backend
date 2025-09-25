@@ -1,7 +1,8 @@
 const express = require("express");
 const cors = require("cors");
 const userRoutes = require("./modules/user/user.routes");
-
+const iotDevicesRoutes = require("./modules/iot_Devices/iot_Devices.routes");
+const waterSourcesRoutes = require("./modules/waterSources/waterSources.routes");
 const app = express();
 
 app.use(cors());
@@ -13,5 +14,9 @@ app.get("/api/v1/health",(_,res)=>{
 });
 
 app.use("/api/v1/users",userRoutes);
+app.use("/api/v1/devices", iotDevicesRoutes);
+app.use("/api/v1/water-sources", waterSourcesRoutes);
+
+
 
 module.exports=app;
