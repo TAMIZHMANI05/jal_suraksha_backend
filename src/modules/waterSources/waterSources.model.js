@@ -24,8 +24,9 @@ const WaterSourceSchema = new mongoose.Schema(
       },
     },
     iot_DeviceID: {
-      type: String, // UUID from IoTDevice, not MongoDB _id
-      required: true,
+      type: String,
+      default: null, 
+      required: false, 
     },
   },
   { timestamps: true }
