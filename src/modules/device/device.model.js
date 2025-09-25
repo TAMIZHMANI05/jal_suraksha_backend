@@ -1,11 +1,11 @@
 const mongoose = require("mongoose");
 const { v4: uuidv4 } = require("uuid");
 
-const IotDeviceSchema = new mongoose.Schema(
+const DeviceSchema = new mongoose.Schema(
   {
     id: {
       type: String,
-      default: uuidv4,
+      default: () => uuidv4(),
       unique: true,
     },
     model: {
@@ -15,8 +15,8 @@ const IotDeviceSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ["active", "inactive","maintenance"],
-      default: "inactive",
+      enum: ["active", "inactive", "maintenance"],
+      default: "active",
     },
     is_assigned: {
       type: Boolean,
@@ -26,4 +26,4 @@ const IotDeviceSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-module.exports = mongoose.model("IotDevice", IotDeviceSchema);
+module.exports = mongoose.model("IotDevice", DeviceSchema);

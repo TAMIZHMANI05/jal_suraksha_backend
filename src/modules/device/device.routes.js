@@ -5,7 +5,7 @@ const {
   getDevicesByModel,
   updateDevice,
   deleteDevice,
-} = require("./iot_Devices.controllers");
+} = require("./device.controllers");
 
 const router = express.Router();
 

@@ -1,12 +1,14 @@
-const IoTDevice = require("./iot_Devices.model");
+const IoTDevice = require("./device.model");
 
 // Create IoT Device
 exports.createDevice = async (req, res) => {
   try {
-    const { model, status } = req.body;
+    const { model } = req.body;
 
     // Explicitly set is_assigned = false when creating
-    const newDevice = await IoTDevice.create({ model, status, is_assigned: false });
+    const newDevice = await IoTDevice.create({
+      model
+    });
 
     res.status(201).json({
       success: true,
@@ -58,7 +60,9 @@ exports.updateDevice = async (req, res) => {
     });
 
     if (!updatedDevice) {
-      return res.status(404).json({ success: false, message: "Device not found" });
+      return res
+        .status(404)
+        .json({ success: false, message: "Device not found" });
     }
 
     res.status(200).json({
@@ -78,7 +82,9 @@ exports.deleteDevice = async (req, res) => {
 
     const deletedDevice = await IoTDevice.findOneAndDelete({ id });
     if (!deletedDevice) {
-      return res.status(404).json({ success: false, message: "Device not found" });
+      return res
+        .status(404)
+        .json({ success: false, message: "Device not found" });
     }
 
     res.status(200).json({

@@ -7,14 +7,6 @@ const {
   updateWaterSource,
   deleteWaterSource,
 } = require("./waterSources.controllers");
-console.log({
-  createWaterSource,
-  assignDeviceToWaterSource,
-  getAllWaterSources,
-  getWaterSourceById,
-  updateWaterSource,
-  deleteWaterSource,
-});
 
 const router = express.Router();
 
