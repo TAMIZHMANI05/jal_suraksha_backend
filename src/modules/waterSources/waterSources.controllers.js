@@ -6,22 +6,33 @@ exports.createWaterSource = async (req, res) => {
   try {
     const { name, location, iot_DeviceID } = req.body;
 
-    const device = await IoTDevice.findOne({ id: iot_DeviceID });
-    if (!device) {
-      return res.status(404).json({ success: false, message: "IoT device not found" });
+    let waterSource;
+
+    if (iot_DeviceID) {
+      // check if device exists
+      const device = await IoTDevice.findOne({ id: iot_DeviceID });
+      if (!device) {
+        return res.status(404).json({ success: false, message: "IoT device not found" });
+      }
+
+      // check if already assigned
+      if (device.is_assigned) {
+        return res.status(400).json({
+          success: false,
+          message: "Device is already assigned to another water source",
+        });
+      }
+
+      // create water source with device
+      waterSource = await WaterSource.create({ name, location, iot_DeviceID });
+
+      // update device status
+      device.is_assigned = true;
+      await device.save();
+    } else {
+      // create water source without device
+      waterSource = await WaterSource.create({ name, location, iot_DeviceID: null });
     }
-
-    if (device.is_assigned) {
-      return res.status(400).json({
-        success: false,
-        message: "Device is already assigned to another water source",
-      });
-    }
-
-    const waterSource = await WaterSource.create({ name, location, iot_DeviceID });
-
-    device.is_assigned = true;
-    await device.save();
 
     res.status(201).json({
       success: true,
@@ -38,32 +49,50 @@ exports.assignDeviceToWaterSource = async (req, res) => {
   try {
     const { waterSourceId, deviceId } = req.body;
 
-    const device = await IoTDevice.findOne({ id: deviceId });
-    if (!device) {
+    if (!waterSourceId || !deviceId) {
+      return res.status(400).json({
+        success: false,
+        message: "Both waterSourceId and deviceId are required",
+      });
+    }
+
+    // check new device
+    const newDevice = await IoTDevice.findOne({ id: deviceId });
+    if (!newDevice) {
       return res.status(404).json({ success: false, message: "IoT device not found" });
     }
 
-    if (device.is_assigned) {
+    if (newDevice.is_assigned) {
       return res.status(400).json({ success: false, message: "Device already assigned" });
     }
 
+    // check water source
     const waterSource = await WaterSource.findOne({ id: waterSourceId });
     if (!waterSource) {
       return res.status(404).json({ success: false, message: "Water source not found" });
     }
 
+    // free old device if exists
+    if (waterSource.iot_DeviceID) {
+      await IoTDevice.findOneAndUpdate(
+        { id: waterSource.iot_DeviceID },
+        { is_assigned: false }
+      );
+    }
+
+    // assign new device
     waterSource.iot_DeviceID = deviceId;
     await waterSource.save();
 
-    device.is_assigned = true;
-    await device.save();
+    newDevice.is_assigned = true;
+    await newDevice.save();
 
     res.status(200).json({
       success: true,
       message: "Device assigned to water source successfully",
       data: {
         waterSourceId: waterSource.id,
-        deviceId: device.id,
+        deviceId: newDevice.id,
       },
     });
   } catch (error) {
