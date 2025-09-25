@@ -5,7 +5,7 @@ const WaterSourceSchema = new mongoose.Schema(
   {
     id: {
       type: String,
-      default: uuidv4,
+      default: () => uuidv4(),
       unique: true,
     },
     name: {
@@ -23,10 +23,10 @@ const WaterSourceSchema = new mongoose.Schema(
         required: true,
       },
     },
-    iot_DeviceID: {
+    device_id: {
       type: String,
-      default: null, 
-      required: false, 
+      default: null,
+      required: false,
     },
   },
   { timestamps: true }

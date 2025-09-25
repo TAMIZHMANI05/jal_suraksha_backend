@@ -181,7 +181,7 @@ const getPendingUsers = async (req, res) => {
     const pendingUsers = await User.find({
       is_verified: false,
       is_active: true
-    }).select('-password -document_url'); // Exclude sensitive data
+    }).select('-password'); // Exclude sensitive data
 
     if (pendingUsers.length === 0) {
       return res.status(200).json({
@@ -209,7 +209,7 @@ const getApprovedUsers = async (req, res) => {
     const approvedUsers = await User.find({
       is_verified: true,
       is_active: true
-    }).select('-password -document_url'); // Exclude sensitive data
+    }).select('-password'); // Exclude sensitive data
 
     if (approvedUsers.length === 0) {
       return res.status(200).json({

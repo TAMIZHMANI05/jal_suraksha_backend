@@ -30,7 +30,6 @@ const userSchema = mongoose.Schema(
     document_url: {
       type: String,
       required: true,
-      select: false,
     },
     role: {
       type: Number,
