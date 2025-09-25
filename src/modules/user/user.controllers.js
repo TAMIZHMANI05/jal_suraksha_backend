@@ -18,11 +18,11 @@ const register = async (req, res) => {
     }
 
     // Check if user already exists
-    const existingUser = await User.findOne({ $or: [{ fullname }, { email }] });
+    const existingUser = await User.findOne({ email });
     if (existingUser) {
       return res
         .status(400)
-        .json({ message: "Fullname or email already exists" });
+        .json({ message: "Email already exists" });
     }
 
      // Upload PDF to Cloudinary
@@ -103,8 +103,217 @@ const getAllUsers = async (req,res)=>{
   }
 };
 
+// approve users
+
+const approveUser = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        // Find and update user
+        const user = await User.findOneAndUpdate(
+            { id: id, is_verified: false },  // Only update if not already verified
+            { 
+                is_verified: true,
+                updated_at: new Date()
+            },
+            { new: true }  // Return updated document
+        ).select('-password -document_url');
+
+        if (!user) {
+            console.error(`Approve user failed: No user found with id ${id}`);
+            return res.status(404).json({ 
+                message: "User not found or already approved" 
+            });
+        }
+
+        console.log(`User approved successfully: ${id}`);
+        res.status(200).json({
+            message: "User approved successfully",
+            user
+        });
+
+    } catch (error) {
+        console.error("Error approving user:", error);
+        res.status(500).json({ message: "Internal server error" });
+    }
+};
+
+
+//reject user
+
+const rejectUser = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        // Find and update user (soft delete by setting is_active to false)
+        const user = await User.findOneAndUpdate(
+            { id: id, is_active: true },  // Only update if currently active
+            { 
+                is_active: false,
+                updated_at: new Date()
+            },
+            { new: true }  // Return updated document
+        ).select('-password -document_url');
+
+        if (!user) {
+            console.error(`Reject user failed: No user found with id ${id}`);
+            return res.status(404).json({ 
+                message: "User not found or already rejected" 
+            });
+        }
+
+        console.log(`User rejected successfully: ${id}`);
+        res.status(200).json({
+            message: "User rejected successfully",
+            user
+        });
+
+    } catch (error) {
+        console.error("Error rejecting user:", error);
+        res.status(500).json({ message: "Internal server error" });
+    }
+};
+
+// get pending users
+
+const getPendingUsers = async (req, res) => {
+  try {
+    const pendingUsers = await User.find({
+      is_verified: false,
+      is_active: true
+    }).select('-password -document_url'); // Exclude sensitive data
+
+    if (pendingUsers.length === 0) {
+      return res.status(200).json({
+        message: "No pending users found",
+        data: []
+      });
+    }
+
+    console.log(`Found ${pendingUsers.length} pending users`);
+    res.status(200).json({
+      message: "Pending users retrieved successfully",
+      count: pendingUsers.length,
+      data: pendingUsers
+    });
+  } catch (error) {
+    console.error("Error fetching pending users:", error);
+    res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+//Get approved Users
+
+const getApprovedUsers = async (req, res) => {
+  try {
+    const approvedUsers = await User.find({
+      is_verified: true,
+      is_active: true
+    }).select('-password -document_url'); // Exclude sensitive data
+
+    if (approvedUsers.length === 0) {
+      return res.status(200).json({
+        message: "No approved users found",
+        data: []
+      });
+    }
+
+    console.log(`Found ${approvedUsers.length} approved users`);
+    res.status(200).json({
+      message: "Approved users retrieved successfully",
+      count: approvedUsers.length,
+      data: approvedUsers
+    });
+  } catch (error) {
+    console.error("Error fetching approved users:", error);
+    res.status(500).json({ message: "Internal server error" });
+  }
+};
+
+//Delete User
+
+const deleteUser = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        // Find user first to check if exists
+        const user = await User.findOne({ id });
+        if (!user) {
+            console.error(`Delete user failed: No user found with id ${id}`);
+            return res.status(404).json({ 
+                message: "User not found" 
+            });
+        }
+
+        // Delete user's document from Cloudinary if exists
+        if (user.document_url) {
+            const publicId = user.document_url.split('/').pop().split('.')[0];
+            await cloudinary.uploader.destroy(publicId);
+        }
+
+        // Delete user from database
+        await User.findOneAndDelete({ id });
+
+        console.log(`User deleted successfully: ${id}`);
+        res.status(200).json({
+            message: "User deleted successfully"
+        });
+
+    } catch (error) {
+        console.error("Error deleting user:", {
+            message: error.message,
+            stack: error.stack,
+            timestamp: new Date().toISOString()
+        });
+        res.status(500).json({ 
+            message: "Error deleting user" 
+        });
+    }
+};
+
+//Get User By ID
+
+const getUserById = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        const user = await User.findOne({ id })
+            .select('-password -document_url'); // Exclude sensitive data
+
+        if (!user) {
+            console.error(`Get user failed: No user found with id ${id}`);
+            return res.status(404).json({ 
+                message: "User not found" 
+            });
+        }
+
+        console.log(`User retrieved successfully: ${id}`);
+        res.status(200).json({
+            message: "User retrieved successfully",
+            data: user
+        });
+
+    } catch (error) {
+        console.error("Error fetching user:", {
+            message: error.message,
+            stack: error.stack,
+            timestamp: new Date().toISOString()
+        });
+        res.status(500).json({ 
+            message: "Error fetching user" 
+        });
+    }
+};
+
 module.exports={
     login,
     register,
-    getAllUsers
+    getAllUsers,   
+    approveUser,
+    rejectUser,
+    getPendingUsers,
+    getApprovedUsers,
+    deleteUser,
+    getUserById
+
 };
