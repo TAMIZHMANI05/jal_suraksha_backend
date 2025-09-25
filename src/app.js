@@ -2,7 +2,7 @@ const express = require("express");
 const cors = require("cors");
 const userRoutes = require("./modules/user/user.routes");
 const devicesRoutes = require("./modules/device/device.routes");
-const waterSourcesRoutes = require("./modules/waterSources/waterSources.routes");
+const waterSourcesRoutes = require("./modules/waterSource/waterSources.routes");
 const rolesRoutes = require('./modules/role/roles.route');
 
 const app = express();
