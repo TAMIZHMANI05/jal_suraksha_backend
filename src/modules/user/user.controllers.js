@@ -3,18 +3,30 @@ const User = require("./user.model");
 const { v4: uuidv4 } = require("uuid");
 const jwt = require("jsonwebtoken");
 const { jwt_secret, jwt_exp } = require("../../config/index");
+const cloudinary = require("../../utils/cloudinary");
+
+
 
 const register = async (req, res) => {
-  try {
-    const { username, email, password } = req.body;
+  try {    
+    const jsonData = req.body.data;
+    const { fullname, email, password, phone_number, role } = JSON.parse(jsonData);
+
+    // Validate if PDF file exists
+    if (!req.file) {
+      return res.status(400).json({ message: "PDF document is required" });
+    }
 
     // Check if user already exists
-    const existingUser = await User.findOne({ $or: [{ username }, { email }] });
+    const existingUser = await User.findOne({ $or: [{ fullname }, { email }] });
     if (existingUser) {
       return res
         .status(400)
-        .json({ message: "Username or email already exists" });
+        .json({ message: "Fullname or email already exists" });
     }
+
+     // Upload PDF to Cloudinary
+    const result = await cloudinary.uploader.upload(req.file.path);
 
     // Hash the password
     const hashedPassword = await bcrypt.hash(password, 10);
@@ -22,9 +34,14 @@ const register = async (req, res) => {
     // Create new user
     const newUser = new User({
       id: uuidv4(),
-      username,
+      fullname,
       email,
       password: hashedPassword,
+      phone_number,
+      role,
+      document_url: result.secure_url,
+      is_verified: false,
+      is_active: true,
     });
 
     await newUser.save();
@@ -62,6 +79,13 @@ const login = async (req, res) => {
     res.status(200).json({
       message: "Login successful",
       token,
+       user: {
+                id: user.id,
+                fullname: user.fullname,
+                email: user.email,
+                role: user.role,
+                is_verified: user.is_verified
+            }
     });
   } catch (error) {
     console.error("Error logging in:", error);
@@ -69,7 +93,18 @@ const login = async (req, res) => {
   }
 };
 
+const getAllUsers = async (req,res)=>{
+  try {
+    const users = await User.find();
+    res.status(200).json(users);
+  } catch (error) {
+    console.error("Error fetching users:", error);
+    res.status(500).json({ message: "Internal server error" });
+  }
+};
+
 module.exports={
     login,
-    register
+    register,
+    getAllUsers
 };
