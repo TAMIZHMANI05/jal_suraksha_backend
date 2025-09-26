@@ -5,6 +5,8 @@ const {
   getDevicesByModel,
   updateDevice,
   deleteDevice,
+  getDeviceLogs,
+  logData,
 } = require("./device.controllers");
 
 const router = express.Router();
