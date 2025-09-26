@@ -1,4 +1,5 @@
 const IoTDevice = require("./device.model");
+const DeviceLog = require("../device_logs/device_log.model");
 
 // Create IoT Device
 exports.createDevice = async (req, res) => {
@@ -23,7 +24,7 @@ exports.createDevice = async (req, res) => {
 // Get All Devices
 exports.getAllDevices = async (req, res) => {
   try {
-    const devices = await IoTDevice.find({}, "id model status is_assigned");
+    const devices = await IoTDevice.find({});
     res.status(200).json({ success: true, data: devices });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });

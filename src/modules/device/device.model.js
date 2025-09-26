@@ -22,6 +22,10 @@ const DeviceSchema = new mongoose.Schema(
       type: Boolean,
       default: false, // new field
     },
+    log_id: {
+      type: String,
+      default: null
+    },
   },
   { timestamps: true }
 );
