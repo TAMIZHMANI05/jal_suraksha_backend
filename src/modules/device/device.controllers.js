@@ -1,5 +1,5 @@
 const IoTDevice = require("./device.model");
-const DeviceLog = require("../device_logs/device_log.model");
+const DeviceLog = require("../device_log/device_log.model");
 
 // Create IoT Device
 exports.createDevice = async (req, res) => {
