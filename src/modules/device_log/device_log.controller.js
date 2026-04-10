@@ -1,5 +1,7 @@
 const DeviceLog = require('./device_log.model');
 const Device = require('../device/device.model');
+const WaterSource = require('../waterSource/waterSources.model');
+const { sendAlertEmail } = require('../../utils/mail');
 
 exports.getLogById = async (req, res) => {
     try {
@@ -17,7 +19,7 @@ exports.getLogById = async (req, res) => {
 exports.getDeviceLogs = async (req, res) => {
   try {
     const { id } = req.params;
-    const logs = await DeviceLog.find({device_id: id});
+    const logs = await DeviceLog.find({device_id: id}).sort({ createdAt: -1 });
     return res.status(200).json({ success: true, logs });
   } catch (error) {
     return res.status(404).json({ success: false, message: error.message });
@@ -43,6 +45,18 @@ exports.logData = async (req, res) => {
     });
     device.log_id = log.id;
     await device.save();
+
+    // Trigger alert if thresholds are exceeded
+    if (tds > 400 || temperature > 35 || turbidity > 5) {
+      const waterSource = await WaterSource.findOne({ device_id: id });
+      const deviceName = waterSource ? `${waterSource.name} (${device.model})` : device.model;
+      
+      // Send email in background (non-blocking)
+      sendAlertEmail(deviceName, { tds, temperature, turbidity }).catch(err => 
+        console.error(`[Alert] Failed to send email for ${deviceName}:`, err.message)
+      );
+    }
+
     return res
       .status(201)
       .json({ success: true, message: "Log created successfully", log });
